@@ -10,7 +10,7 @@ namespace DA.Doener247.Model
 	/// <ChangeLog>
 	/// <Create Datum="29.11.2026" Entwickler="DA" />
 	/// </ChangeLog>
-	internal class DoenerKebap : DoenerBase
+	public class DoenerKebap : DoenerBase
 	{
 		public FleischArt Fleisch { get; set; }
 		public List<Sosse> Sossen { get; set; } = [];

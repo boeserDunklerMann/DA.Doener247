@@ -1,0 +1,784 @@
+ ▐▛███▛█   Claude Code v2.1.332
+▝▜██████▀  Opus 5.5 · Claude Team
+ ▝▝   ▝▝   F:\DA.Doener247\DA.Doener247.Model
+
+
+> beurteile das Datenmodell hinsichtlich der Tauglichkeit als Modell für        
+  Döner-Bewertungen                                                             
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Bewertung des Datenmodells für Döner-Bewertungen
+
+  Insgesamt passen die Bewertungskriterien gut. Sie decken einzeln ab, was einen
+  Döner gut macht: Fleisch, Brot, Salat, Soße, das Zusammenspiel der Zutaten,
+  Zubereitung und Preis-Leistung. Fleisch zählt mit 20 Punkten doppelt, das ist
+  sinnvoll. Die Liste in der README ist durchdacht. Ein Vorteil ist auch, dass
+  Soßen und Salate in eigenen Tabellen stehen, so kann man sie über die
+  Settings-Seite pflegen.
+
+  Als Modell ist es aber noch nicht einsatzfähig. Das Rechnen der Punkte stimmt
+  nicht, die Bewertung lässt sich so nicht speichern, und es fehlen Daten, die
+  man für die Auswertung braucht.
+
+  🔴 Kritisch
+
+  1. Die Punkte ergeben keine 100
+  - Laut README sind Brot, Salat, Soße, Zutaten, Portionsgröße, Zubereitung und
+    Preis-Leistung je 10 Punkte wert.
+  - Im Code bekommen sie alle den Standardwert MaxPunkte => 5 aus
+    Bewertung/Kategorie/KategorieBase.cs:18. Nur Fleisch überschreibt den Wert
+    mit 20.
+  - Ergebnis: höchstens 20 + 8 × 5 = 60 Punkte. Mit der Skala aus der README
+    (90–100 = „Herausragend“, unter 50 = „Schwach“) liegt damit fast jeder Döner
+    bei „Schwach“.
+  - Die Kategorie Hygiene (5 Punkte) fehlt in DoenerBewertung. Erst mit ihr
+    kommt man auf genau 100.
+
+  2. Die Punkte werden nicht geprüft
+  - BewertungsPunkte ist ein freies int. Man kann also -3 oder 50 eintragen.
+  - Der Kommentar spricht von „Sternchen“. Das passt nicht zu einer Kategorie
+    mit 20 Punkten. Du solltest dich für Punkte oder für Sterne (die man dann
+    umrechnet) entscheiden.
+
+  3. Die Bewertung lässt sich so nicht speichern
+  - DoenerBewertung erbt nicht von DoenerBase. Sie hat also keine Id, kein
+    CreationDate und keinen Bezug zum bewerteten Produkt.
+  - sqlite-net speichert keine verschachtelten Objekte. Neun Kategorie-Objekte
+    als Properties lassen sich deshalb nicht abbilden, das Problem hast du bei
+    Address schon umgangen.
+  - DoenerKebap hat dasselbe Problem: List<Sosse>, List<Salat> und DoenerBistro?
+    Bistro sind Navigation Properties. sqlite-net braucht stattdessen
+    Fremdschlüssel (BistroId) und Zwischentabellen für die Listen.
+  - DoenerKebap ist internal. Weder SQliteAccess noch die App können die Klasse
+    benutzen.
+
+  4. Gleiche Klassennamen in zwei Namespaces
+  - Model.Salat und Model.Bewertung.Kategorie.Salat heißen gleich, ebenso Sosse.
+  - Sobald eine Datei beide Namespaces einbindet, ist der Name mehrdeutig. Das
+    passiert spätestens, wenn DoenerKebap mit der Bewertung verknüpft wird.
+
+  🟠 Fachliche Lücken
+
+  | Fehlt | War
+
+> ignoriere dabei die README                                                    
+
+● Bewertung des Datenmodells (nur Code, ohne README)
+
+  Die Grundidee passt. Die Kategorien Fleisch, Brot, Salat, Soße, Zutaten,
+  Portionsgröße, Zubereitung, Preis-Leistung und Gesamteindruck decken ab, was
+  einen Döner gut macht. Dass Fleisch stärker zählt, ist sinnvoll. Soßen und
+  Salate als eigene Stammdaten-Tabellen sind ebenfalls gut gelöst.
+
+  Als Modell ist es aber noch nicht einsatzfähig. Drei Gründe: Die Bewertung
+  lässt sich nicht speichern, sie hängt an keinem Produkt, und die Punkte werden
+  nicht geprüft.
+
+  🔴 Kritisch
+
+  1. Die Bewertung lässt sich nicht speichern
+  - DoenerBewertung erbt nicht von DoenerBase. Sie hat also keine Id, kein
+    CreationDate und keinen Bezug zu einem DoenerKebap oder DoenerBistro. Man
+    weiß nicht, was bewertet wurde.
+  - sqlite-net kann keine verschachtelten Objekte speichern. Neun
+    Kategorie-Objekte als Properties lassen sich deshalb nicht abbilden, das
+    Problem hast du bei Address schon umgangen.
+  - DoenerKebap hat dasselbe Problem: List<Sosse>, List<Salat> und DoenerBistro?
+    Bistro sind Navigation Properties. sqlite-net braucht stattdessen einen
+    Fremdschlüssel (BistroId) und Zwischentabellen für die Listen.
+  - DoenerKebap ist internal. Andere Assemblies wie der Datenzugriff oder die
+    App können die Klasse nicht benutzen.
+
+  2. Die Punkte werden nicht geprüft
+  - BewertungsPunkte ist ein freies int. Man kann also -3 oder 50 eintragen,
+    obwohl MaxPunkte existiert.
+  - Der Kommentar spricht von „Sternchen“. Das passt nicht zu 20 Punkten beim
+    Fleisch.
+  - Die Höchstpunktzahl ergibt sich aus 20 + 8 × 5 = 60. Das ist eine unübliche
+    Basis. Prozente oder eine Note lassen sich daraus nur umständlich ableiten.
+  - Es gibt keine Gesamtpunktzahl und keine Einstufung. Jede Stelle, die die
+    Bewertung benutzt, müsste das selbst ausrechnen.
+
+  3. Gleiche Klassennamen in zwei Namespaces
+  - Model.Salat und Model.Bewertung.Kategorie.Salat heißen gleich, ebenso Sosse.
+  - Sobald eine Datei beide Namespaces einbindet, ist der Name mehrdeutig.
+
+  🟠 Fachliche Lücken
+
+  ┌───────────────┬─────────────────────────────────────────────────────────┐
+  │     Fehlt     │                  Warum es wichtig ist                   │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │               │ Preis-Leistung lässt sich ohne Preis nicht              │
+  │ Preis         │ nachvollziehen. Vergleiche über die Zeit                │
+  │               │ (Preissteigerung) sind auch nicht möglich.              │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ Datum des     │ CreationDate ist nur der Zeitpunkt, an dem gespeichert  │
+  │ Besuchs       │ wurde. Das muss nicht der Tag sein, an dem du gegessen  │
+  │               │ hast.                                                   │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ Bewerter      │ Das ist nötig, sobald mehrere Personen bewerten oder    │
+  │               │ Bewertungen veröffentlicht werden.                      │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ Bemerkung pro │ Im Moment gibt es nur Gesamteindruck.Bemerkung.         │
+  │  Kategorie    │ Begründungen wie „Fleisch trocken“ lassen sich nirgends │
+  │               │  festhalten.                                            │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ „Würde wieder │ Ein Ja/Nein-Feld, das sich gut auswerten lässt.         │
+  │  kaufen“      │                                                         │
+  └───────────────┴─────────────────────────────────────────────────────────┘
+
+  🟡 Modellierung
+
+  - Kategorien als eigene Klassen sind zu viel. Die Unterklassen sind leer und
+    unterscheiden sich nur durch MaxPunkte. Das ist Konfiguration, keine Daten.
+    Eine Gewichtung lässt sich so nur mit neuem Code ändern.
+  - Produkt und Verzehr sind vermischt. DoenerKebap enthält, was das Bistro
+    anbietet (Fleisch, Produktart), und gleichzeitig, wie es gegessen wurde
+    (Verzehr, Bemerkung). Bei mehreren Bewertungen desselben Döners wiederholen
+    sich die Produktdaten.
+  - Enums haben keinen „unbekannt“-Wert. Der Wert 0 ist bei FleischArt Kalb und
+    bei ProduktArt Doener. Ein nicht gesetzter Wert sieht deshalb wie eine echte
+    Angabe aus.
+  - FleischArt und ProduktArt können sich widersprechen. Bei DoenerVegan muss
+    trotzdem eine FleischArt gesetzt sein. Die Kategorie „Fleisch“ passt dann
+    auch nicht, „Füllung“ wäre allgemeiner. Außerdem fehlen Rind und Lamm.
+  - Kleinigkeiten: Die Enum-Werte gemischt und sonstiges sind klein geschrieben.
+    DoenerKebap.Bemerkung ist "", Gesamteindruck.Bemerkung ist string?. Das
+    sollte einheitlich sein.
+
+  Vorschlag (Skizze)
+
+  public enum BewertungsKategorie { Fleisch, Brot, Salat, Sosse, Zutaten,
+                                    Portionsgroesse, Zubereitung, PreisLeistung,
+  Gesamteindruck }
+
+  public class DoenerBewertung : DoenerBase
+  {
+      public Guid DoenerKebapId { get; set; }
+      public Guid BistroId { get; set; }
+      public DateTime BesuchDatum { get; set; }
+      public decimal? Preis { get; set; }
+      public bool? WiederKaufen { get; set; }
+      public string? Bemerkung { get; set; }
+  }
+
+  public class KategorieBewertung : DoenerBase   // 1 Zeile je Kategorie
+  {
+      public Guid BewertungId { get; set; }
+      public BewertungsKategorie Kategorie { get; set; }
+      public int Punkte { get; set; }            // beim Setzen gegen Max prüfen
+      public string? Bemerkung { get; set; }
+  }
+
+  // Gewichtung zentral statt in Unterklassen:
+  public static class Gewichtung
+  {
+      public static readonly IReadOnlyDictionary<BewertungsKategorie, int> Max =
+  ...;
+  }
+
+  Damit lassen sich die Daten mit sqlite-net speichern, Kategorien und
+  Gewichtung ohne neue Klassen ändern, und die Gesamtpunktzahl lässt sich
+  einfach berechnen. Die Namenskonflikte bei Salat und Sosse sind damit auch
+  weg.
+
+  Fazit: Die Kategorien sind fachlich gut gewählt, die technische Umsetzung noch
+  nicht. Am dringendsten sind drei Dinge: die Bewertung mit Id und
+  Fremdschlüssel speicherbar machen, die Punkte prüfen, und Preis und
+  Besuchsdatum ergänzen.
+
+✻ Worked for 23s · done 11:23 AM
+
+> setze den Vorschlag um                                                        
+
+● Bash(cd "F:/DA.Doener247/DA.Doener247.Model" && rm -r Bewertung/Kategorie &&
+      grep -rn "Kategorie\b\|Bewertung" --include=*.cs .. | grep -v
+      "/obj/\|/bin/" )
+  ⎿  ../DA.Doener247.Model/Bewertung/DoenerBewertung.cs:1:using DA.Doener24
+     7.Model.Bewertung.Kategorie;
+     ../DA.Doener247.Model/Bewertung/DoenerBewertung.cs:8:namespace DA.Doen
+     … +5 lines (ctrl+o to expand)
+  ⎿  Deleted Bewertung\Kategorie\Brot.cs -15
+       1 -using System;                                                  
+       2 -using System.Collections.Generic;                              
+       3 -using System.Linq;                                             
+       4 -using System.Text;                                             
+       5 -using System.Threading.Tasks;                                  
+       6 -                                                               
+       7 -namespace DA.Doener247.Model.Bewertung.Kategorie               
+       8 -{                                                              
+       9 -        /// <ChangeLog>                                        
+      10 -        /// <Create Datum="29.11.2026" Entwickler="DA" />      
+      11 -        /// </ChangeLog>                                       
+      12 -        public class Brot : KategorieBase                      
+      13 -        {                                                      
+      14 -        }                                                      
+      15 -}                                                              
+  ⎿  Deleted Bewertung\Kategorie\Fleisch.cs -16
+       1 -using System;                                                  
+       2 -using System.Collections.Generic;                              
+       3 -using System.Linq;                                             
+       4 -using System.Text;                                             
+       5 -using System.Threading.Tasks;                                  
+       6 -                                                               
+       7 -namespace DA.Doener247.Model.Bewertung.Kategorie               
+       8 -{                                                              
+       9 -        /// <ChangeLog>                                        
+      10 -        /// <Create Datum="29.11.2026" Entwickler="DA" />      
+      11 -        /// </ChangeLog>                                       
+      12 -        public class Fleisch : KategorieBase                   
+      13 -        {                                                      
+      14 -                public override int MaxPunkte => 20;           
+      15 -        }                                                      
+      16 -}                                                              
+  ⎿  Deleted Bewertung\Kategorie\Gesamteindruck.cs -16
+       1 -using System;                                                  
+       2 -using System.Collections.Generic;                              
+       3 -using System.Linq;                                             
+       4 -using System.Text;                                             
+       5 -using System.Threading.Tasks;                                  
+       6 -                                                               
+       7 -namespace DA.Doener247.Model.Bewertung.Kategorie               
+       8 -{                                                              
+       9 -        /// <ChangeLog>                                        
+      10 -        /// <Create Datum="29.11.2026" Entwickler="DA" />      
+      11 -        /// </ChangeLog>                                       
+      12 -        public class Gesamteindruck : KategorieBase            
+      13 -        {                                                      
+      14 -                public string? Bemerkung { get; set; }         
+      15 -        }                                                      
+      16 -}                                                              
+  ⎿  Deleted Bewertung\Kategorie\KategorieBase.cs -20
+       1 -using System;                                                  
+       2 -using System.Collections.Generic;                              
+       3 -using System.Linq;                                             
+       4 -using System.Text;                                             
+       5 -using System.Threading.Tasks;                                  
+       6 -                                                               
+       7 -namespace DA.Doener247.Model.Bewertung.Kategorie               
+       8 -{                                                              
+       9 -        /// <ChangeLog>                                        
+      10 -        /// <Create Datum="29.11.2026" Entwickler="DA" />      
+      11 -        /// </ChangeLog>                                       
+      12 -        public class KategorieBase                             
+      13 -        {                                                      
+      14 -                /// <summary>                                  
+      15 -                /// Anzahl der Sternchen für diese Kategorie   
+      16 -                /// </summary>                                 
+      17 -                public int BewertungsPunkte { get; set; }      
+      18 -                public virtual int MaxPunkte => 5;             
+      19 -        }                                                      
+      20 -}                                                              
+  ⎿  Deleted Bewertung\Kategorie\Portionsgroesse.cs -15
+       1 -using System;                                                  
+       2 -using System.Collections.Generic;                              
+       3 -using System.Linq;                                             
+       4 -using System.Text;                                             
+       5 -using System.Threading.Tasks;                                  
+       6 -                                                               
+       7 -namespace DA.Doener247.Model.Bewertung.Kategorie               
+       8 -{                                                              
+       9 -        /// <ChangeLog>                                        
+      10 -        /// <Create Datum="29.11.2026" Entwickler="DA" />      
+      11 -        /// </ChangeLog>                                       
+      12 -        public class Portionsgroesse : KategorieBase           
+      13 -        {                                                      
+      14 -        }                                                      
+      15 -}                                                              
+  ⎿  … +5 files changed
+     Bewertung\Kategorie\PreisLeistung.cs
+     Bewertung\Kategorie\Salat.cs
+     Bewertung\Kategorie\Sosse.cs
+     +2 more
+  ⎿  (files that changed while this command ran, by the command or by 
+     another process; a convenience view, not a review or audit of the 
+     command)
+
+● Write(Enums\BewertungsKategorie.cs)
+  ⎿  Wrote 20 lines to Enums\BewertungsKategorie.cs
+       1 namespace DA.Doener247.Model.Enums
+       2 {
+       3   /// <ChangeLog>
+       4   /// <Create Datum="29.11.2026" Entwickler="DA" />
+       5   /// </ChangeLog>
+       6   /// <summary>Kategorien, in denen ein Döner-Produkt bewertet w
+         ird. Gewichtung siehe <see cref="Bewertung.Gewichtung"/>.</summa
+         ry>
+       7   public enum BewertungsKategorie
+       8   {
+     … +12 lines (ctrl+o to expand)
+
+● Write(Bewertung\Gewichtung.cs)
+  ⎿  Wrote 37 lines to Bewertung\Gewichtung.cs
+       1 using DA.Doener247.Model.Enums;
+       2 
+       3 namespace DA.Doener247.Model.Bewertung
+       4 {
+       5   /// <ChangeLog>
+       6   /// <Create Datum="29.11.2026" Entwickler="DA" />
+       7   /// </ChangeLog>
+       8   /// <summary>Zentrale Gewichtung der Bewertungskategorien (max
+         imal erreichbare Punkte je Kategorie).</summary>
+       9   public static class Gewichtung
+     … +28 lines (ctrl+o to expand)
+
+● Write(Bewertung\KategorieBewertung.cs)
+  ⎿  Wrote 37 lines to Bewertung\KategorieBewertung.cs
+       1 using DA.Doener247.Model.Enums;
+       2 
+       3 namespace DA.Doener247.Model.Bewertung
+       4 {
+       5   /// <ChangeLog>
+       6   /// <Create Datum="29.11.2026" Entwickler="DA" />
+       7   /// </ChangeLog>
+       8   /// <summary>Punktevergabe in einer Kategorie; eine Zeile je K
+         ategorie und <see cref="DoenerBewertung"/>.</summary>
+       9   public class KategorieBewertung : DoenerBase
+     … +28 lines (ctrl+o to expand)
+
+● Write(Bewertung\DoenerBewertung.cs)
+  ⎿  Added 16 lines, removed 20 lines
+       1 -using DA.Doener247.Model.Bewertung.Kategorie;                  
+       2 -using System;                                                  
+       3 -using System.Collections.Generic;                              
+       4 -using System.Linq;                                             
+       5 -using System.Text;                                             
+       6 -using System.Threading.Tasks;                                  
+       7 -                                                               
+       8 -namespace DA.Doener247.Model.Bewertung                         
+       1 +namespace DA.Doener247.Model.Bewertung                         
+       2  {
+       3    /// <ChangeLog>
+       4    /// <Create Datum="29.11.2026" Entwickler="DA" />
+       5 +  /// <Change Datum="29.11.2026" Entwickler="DA">Kategorien als
+         + eigene Tabelle (KategorieBewertung), Bezug zu Produkt/Bistro, 
+         +Preis, Besuchsdatum</Change>                                   
+       6    /// </ChangeLog>
+      13 -  /// <summary>Bewertung des Produkts</summary>                
+      14 -  public class DoenerBewertung                                 
+       7 +  /// <summary>Bewertung eines Produkts bei einem Besuch. Die P
+         +unkte je Kategorie stehen in <see cref="KategorieBewertung"/>.<
+         +/summary>                                                      
+       8 +  public class DoenerBewertung : DoenerBase                    
+       9    {
+      16 -    public Fleisch Fleisch { get; set; } = new();              
+      17 -    public Brot Brot { get; set; } = new();                    
+      18 -    public Salat Salat { get; set; } = new();                  
+      19 -    public Sosse Sosse { get; set; } = new();                  
+      20 -    public Zutaten Zutaten { get; set; } = new();              
+      21 -    public Portionsgroesse Portionsgroesse { get; set; } = new(
+         -);                                                             
+      22 -    public Zubereitung Zubereitung { get; set; } = new();      
+      23 -    public PreisLeistung PreisLeistung { get; set; } = new();  
+      24 -    public Gesamteindruck Gesamteindruck { get; set; } = new();
+      10 +    /// <summary>Fremdschlüssel auf das bewertete Produkt</summ
+         +ary>                                                           
+      11 +    public Guid DoenerKebapId { get; set; }                    
+      12 +    /// <summary>Fremdschlüssel auf das Bistro, in dem gekauft 
+         +wurde</summary>                                                
+      13 +    public Guid BistroId { get; set; }                         
+      14 +    /// <summary>Tag des Verzehrs (kann vom Speicherzeitpunkt a
+         +bweichen)</summary>                                            
+      15 +    public DateTime BesuchDatum { get; set; }                  
+      16 +    /// <summary>Bezahlter Preis in Euro</summary>             
+      17 +    public decimal? Preis { get; set; }                        
+      18 +    /// <summary>Würde man ihn wieder kaufen?</summary>        
+      19 +    public bool? WiederKaufen { get; set; }                    
+      20 +    public string? Bemerkung { get; set; }                     
+      21    }
+      26 -}                                                              
+         \ No newline at end of file
+      22 +}                                                              
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Ich habe den Vorschlag umgesetzt. Das Modell-Projekt baut ohne Fehler und
+  Warnungen. Getestet ist der neue Code noch nicht, ein Test-Projekt für das
+  Modell gibt es nicht.
+
+  Was jetzt drin ist:
+  - Neue Aufzählung BewertungsKategorie (Enums/BewertungsKategorie.cs) mit den
+    neun Kategorien.
+  - Neue Klasse Gewichtung (Bewertung/Gewichtung.cs): Hier stehen die
+    Höchstpunkte aller Kategorien an einer Stelle. Dazu kommen Hilfsmethoden für
+    Höchstpunkte, Gesamtpunkte und Prozent. Die Werte sind die bisherigen:
+    Fleisch 20, alle anderen 5, zusammen 60.
+  - Neue Klasse KategorieBewertung (Bewertung/KategorieBewertung.cs): eine Zeile
+    pro Kategorie, mit Verweis auf die Bewertung, Kategorie, Punkten und einer
+    optionalen Bemerkung.
+    - Punkte hat bewusst einen normalen Setter ohne Prüfung. Sonst könnte das
+      Laden aus der Datenbank fehlschlagen, wenn die Punkte vor der Kategorie
+      gesetzt werden.
+    - In der App setzt du Punkte deshalb über SetPunkte(int). Diese Methode
+      wirft einen Fehler, wenn der Wert außerhalb von 0 bis Maximum liegt. Mit
+      IstGueltig kannst du gespeicherte Werte prüfen.
+  - DoenerBewertung umgebaut (Bewertung/DoenerBewertung.cs): Sie erbt jetzt von
+    DoenerBase und hat damit eine Id und Zeitstempel. Neu sind Verweise auf
+    Produkt und Bistro, BesuchDatum, Preis (in Euro), WiederKaufen und
+    Bemerkung.
+
+  Entfernt: den Ordner Bewertung/Kategorie/ mit KategorieBase und den neun
+  Unterklassen. Damit ist auch der Namenskonflikt bei Salat und Sosse weg. Deine
+  noch nicht committeten Änderungen an DoenerBewertung.cs und Gesamteindruck.cs
+  sind dabei überschrieben worden. Sie gehörten zu dem alten Aufbau, der jetzt
+  ersetzt ist.
+
+  Noch offen:
+  - DbContext im Datenzugriff legt die Tabellen für DoenerBewertung und
+    KategorieBewertung noch nicht an.
+  - DoenerKebap ist weiter internal und nutzt Navigation Properties, die
+    sqlite-net nicht speichern kann. Das gehörte nicht zum Vorschlag.
+  - Die Aufzählungen haben noch keinen Wert für „unbekannt“, und FleischArt
+    passt noch nicht zu ProduktArt.
+
+  Committet habe ich nichts. Soll ich eins davon als Nächstes angehen?
+
+✻ Churned for 2m 30s · done 11:29 AM
+
+> Tabellen im DbContext anlegen                                                 
+
+● Update(F:\DA.Doener247\DA.Doener247.SQliteAccess\DbContext.cs)
+  ⎿  File must be read first
+
+● Update(F:\DA.Doener247\DA.Doener247.SQliteAccess\DbContext.cs)
+  ⎿  File must be read first
+
+● Update(F:\DA.Doener247\DA.Doener247.SQliteAccess\DbContext.cs)
+  ⎿  File must be read first
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(F:\DA.Doener247\DA.Doener247.SQliteAccess\DbContext.cs)
+  ⎿  Added 2 lines
+      17        _db = new SQLiteAsyncConnection(databasePath, SQLiteOpenF
+          lags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.Share
+          dCache);
+      18        await _db.CreateTableAsync<Salat>(CreateFlags.ImplicitPK
+          | CreateFlags.ImplicitIndex);
+      19        await _db.CreateTableAsync<Sosse>(CreateFlags.ImplicitPK
+          | CreateFlags.ImplicitIndex);
+      20 +      await _db.CreateTableAsync<DoenerBewertung>(CreateFlags.I
+         +mplicitPK | CreateFlags.ImplicitIndex);                        
+      21 +      await _db.CreateTableAsync<KategorieBewertung>(CreateFlag
+         +s.ImplicitPK | CreateFlags.ImplicitIndex);                     
+      22      }
+      23 
+      24      #region TableGetter-methods
+
+● Update(F:\DA.Doener247\DA.Doener247.SQliteAccess\DbContext.cs)
+  ⎿  Added 1 line
+      1  using SQLite;
+      2  using DA.Doener247.Model;
+      3 +using DA.Doener247.Model.Bewertung;                             
+      4  using System.Reflection.Metadata.Ecma335;
+      5 
+      6  namespace DA.Doener247.SQliteAccess
+
+● Update(F:\DA.Doener247\DA.Doener247.SQliteAccess\DbContext.cs)
+  ⎿  Added 1 line
+       7  {
+       8    /// <ChangeLog>
+       9    /// <Create Datum="27.11.2026" Entwickler="DA" />
+      10 +  /// <Change Datum="29.11.2026" Entwickler="DA">Tabellen Doene
+         +rBewertung und KategorieBewertung anlegen</Change>             
+      11    /// </ChangeLog>
+      12    public class DbContext(string databasePath)
+      13    {
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● DbContext legt beim Start jetzt auch die Tabellen DoenerBewertung und
+  KategorieBewertung an (DA.Doener247.SQliteAccess/DbContext.cs). Ich habe das
+  mit einer echten SQLite-Datenbank ausprobiert, es funktioniert.
+
+  Was ich ausprobiert habe: In einem kleinen Testprogramm habe ich beide
+  Tabellen in einer temporären Datenbank angelegt, je einen Datensatz
+  geschrieben und wieder gelesen.
+  - Spalten von DoenerBewertung: Id, ChangeDate, CreationDate, DoenerKebapId,
+    BistroId, BesuchDatum, Preis, WiederKaufen, Bemerkung.
+  - Spalten von KategorieBewertung: Id, ChangeDate, CreationDate, BewertungId,
+    Kategorie, Punkte, Bemerkung.
+  - MaxPunkte und IstGueltig werden nur berechnet. sqlite-net legt dafür wie
+    gewünscht keine Spalten an.
+  - Speichern und Laden klappt: Fleisch mit 18 von 20 Punkten, Preis 7,50 und
+    „würde wieder kaufen“ kamen richtig zurück. Der Verweis auf die Bewertung
+    stimmte auch.
+  - SetPunkte(21) beim Fleisch wirft wie vorgesehen einen Fehler.
+
+  Für die Spalten, deren Name auf Id endet, legt die bestehende Einstellung
+  ImplicitIndex automatisch einen Index an. Die Verweise auf Bewertung, Produkt
+  und Bistro lassen sich damit schnell abfragen.
+
+  Das Projekt baut ohne Fehler und Warnungen.
+
+  Noch zu beachten:
+  - Es gibt noch keine Methoden zum Lesen, etwa „alle Kategorie-Punkte zu einer
+    Bewertung“. Speichern geht schon über das allgemeine SaveAsync.
+  - sqlite-net speichert decimal als Gleitkommazahl. Für Preise reicht das. Wenn
+    du exakt rechnen willst, könntest du den Preis stattdessen in Cent als int
+    speichern.
+  - Committet habe ich nichts.
+
+✻ Crunched for 3m 0s · done 11:39 AM
+
+> Lese-Methoden im DbContext ergänzen                                           
+  Read 1 file (ctrl+o to expand)
+
+● Update(F:\DA.Doener247\DA.Doener247.SQliteAccess\DbContext.cs)
+  ⎿  Added 35 lines
+      35        await InitAsync();
+      36        return await _db!.Table<Sosse>().ToListAsync();
+      37      }
+      38 +                                                               
+      39 +    /// <summary>Alle Bewertungen, neueste zuerst</summary>    
+      40 +    public async Task<List<DoenerBewertung>> GetBewertungenAsyn
+         +c()                                                            
+      41 +    {                                                          
+      42 +      await InitAsync();                                       
+      43 +      return await _db!.Table<DoenerBewertung>().OrderByDescend
+         +ing(b => b.BesuchDatum).ToListAsync();                         
+      44 +    }                                                          
+      45 +                                                               
+      46 +    /// <summary>Einzelne Bewertung oder <c>null</c>, wenn nich
+         +t vorhanden</summary>                                          
+      47 +    public async Task<DoenerBewertung?> GetBewertungAsync(Guid 
+         +id)                                                            
+      48 +    {                                                          
+      49 +      await InitAsync();                                       
+      50 +      return await _db!.FindAsync<DoenerBewertung>(id);        
+      51 +    }                                                          
+      52 +                                                               
+      53 +    /// <summary>Alle Bewertungen eines Bistros, neueste zuerst
+         +</summary>                                                     
+      54 +    public async Task<List<DoenerBewertung>> GetBewertungenFuer
+         +BistroAsync(Guid bistroId)                                     
+      55 +    {                                                          
+      56 +      await InitAsync();                                       
+      57 +      return await _db!.Table<DoenerBewertung>().Where(b => b.B
+         +istroId == bistroId).OrderByDescending(b => b.BesuchDatum).ToLi
+         +stAsync();                                                     
+      58 +    }                                                          
+      59 +                                                               
+      60 +    /// <summary>Alle Bewertungen eines Produkts, neueste zuers
+         +t</summary>                                                    
+      61 +    public async Task<List<DoenerBewertung>> GetBewertungenFuer
+         +DoenerAsync(Guid doenerKebapId)                                
+      62 +    {                                                          
+      63 +      await InitAsync();                                       
+      64 +      return await _db!.Table<DoenerBewertung>().Where(b => b.D
+         +oenerKebapId == doenerKebapId).OrderByDescending(b => b.BesuchD
+         +atum).ToListAsync();                                           
+      65 +    }                                                          
+      66 +                                                               
+      67 +    /// <summary>Die Kategorie-Punkte einer Bewertung, sortiert
+         + nach Kategorie</summary>                                      
+      68 +    public async Task<List<KategorieBewertung>> GetKategorieBew
+         +ertungenAsync(Guid bewertungId)                                
+      69 +    {                                                          
+      70 +      await InitAsync();                                       
+      71 +      return await _db!.Table<KategorieBewertung>().Where(k => 
+         +k.BewertungId == bewertungId).OrderBy(k => k.Kategorie).ToListA
+         +sync();                                                        
+      72 +    }                                                          
+      73      #endregion
+      74 
+      75      public async Task<int> SaveAsync(DoenerBase entry)
+
+● Update(F:\DA.Doener247\DA.Doener247.SQliteAccess\DbContext.cs)
+  ⎿  Added 1 line
+       8    /// <ChangeLog>
+       9    /// <Create Datum="27.11.2026" Entwickler="DA" />
+      10    /// <Change Datum="29.11.2026" Entwickler="DA">Tabellen Doene
+          rBewertung und KategorieBewertung anlegen</Change>
+      11 +  /// <Change Datum="29.11.2026" Entwickler="DA">Lese-Methoden 
+         +für Bewertungen</Change>                                       
+      12    /// </ChangeLog>
+      13    public class DbContext(string databasePath)
+      14    {
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Im DbContext gibt es jetzt fünf Lese-Methoden für Bewertungen
+  (DA.Doener247.SQliteAccess/DbContext.cs). Mit einer echten SQLite-Datenbank
+  liefern alle das erwartete Ergebnis.
+
+  ┌────────────────────────────────────────┬────────────────────────────────┐
+  │                Methode                 │            Liefert             │
+  ├────────────────────────────────────────┼────────────────────────────────┤
+  │ GetBewertungenAsync()                  │ alle Bewertungen, neueste      │
+  │                                        │ zuerst                         │
+  ├────────────────────────────────────────┼────────────────────────────────┤
+  │ GetBewertungAsync(Guid id)             │ eine Bewertung, oder null,     │
+  │                                        │ wenn es sie nicht gibt         │
+  ├────────────────────────────────────────┼────────────────────────────────┤
+  │ GetBewertungenFuerBistroAsync(Guid     │ alle Bewertungen eines         │
+  │ bistroId)                              │ Bistros, neueste zuerst        │
+  ├────────────────────────────────────────┼────────────────────────────────┤
+  │ GetBewertungenFuerDoenerAsync(Guid     │ alle Bewertungen eines         │
+  │ doenerKebapId)                         │ Produkts, neueste zuerst       │
+  ├────────────────────────────────────────┼────────────────────────────────┤
+  │ GetKategorieBewertungenAsync(Guid      │ die Punkte je Kategorie zu     │
+  │ bewertungId)                           │ einer Bewertung, in der        │
+  │                                        │ Reihenfolge der Kategorien     │
+  └────────────────────────────────────────┴────────────────────────────────┘
+
+  „Neueste zuerst“ richtet sich nach BesuchDatum, nicht nach dem
+  Speicherzeitpunkt. Die Methoden stehen bei den bestehenden Lese-Methoden und
+  sind genauso aufgebaut.
+
+  Was ich ausprobiert habe: In einem kleinen Testprogramm habe ich drei
+  Bewertungen mit verschiedenen Besuchstagen in zwei Bistros gespeichert, dazu
+  Kategorie-Punkte.
+  - Die Sortierung nach Besuchsdatum stimmt.
+  - Der Filter nach Bistro gibt nur die Bewertungen dieses Bistros zurück, der
+    Filter nach Produkt nur die des Produkts.
+  - Die Suche nach einer Id findet die Bewertung. Bei einer unbekannten Id kommt
+    null zurück.
+  - Die Kategorie-Punkte gehören nur zur gefragten Bewertung und kommen in der
+    Reihenfolge Fleisch, Brot, Soße.
+
+  Committet habe ich nichts.
+
+✻ Cooked for 2m 7s · done 11:45 AM
+
+> committe die Änderungen                                                       
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Ich habe die Änderungen in zwei Commits gespeichert. Sie liegen auf dem neuen
+  Branch bewertung-kategorie-tabelle, weil du vorher auf main warst.
+
+  - bdc9587 – replace Bewertung.Kategorie classes with KategorieBewertung table
+    (das Modell: Aufzählung der Kategorien, Gewichtung, KategorieBewertung,
+    umgebaute DoenerBewertung, alte Kategorie-Klassen entfernt)
+  - 1d41f85 – add Bewertung tables and read methods to DbContext
+
+  Gepusht habe ich nichts.
+
+  DA.Doener247.Model/Claude_Anpassungen.txt habe ich nicht mitcommittet, weil
+  die Datei nicht von mir stammt. Sie ist weiter nicht unter Versionskontrolle.
+
+  Falls du lieber direkt auf main arbeitest, kannst du den Branch mit git switch
+  main && git merge bewertung-kategorie-tabelle übernehmen.
+
+✻ Churned for 21s · done 11:46 AM
+
+> funktioniert das mit den Fremdschlüsseln in DoenerBewertung später auch mit   
+  EF und einer richtigen Datenbank?                                             
+
+● Fremdschlüssel in DoenerBewertung mit EF Core
+
+  Grundsätzlich ja, aber EF erkennt die Beziehungen nicht von selbst. Du musst
+  sie einmal mit der Fluent API konfigurieren. Das Modell selbst muss dafür
+  nicht umgebaut werden.
+
+  Warum EF die Fremdschlüssel nicht selbst erkennt
+
+  EF Core findet Beziehungen nach Namenskonvention, aber nur, wenn es eine
+  Navigation Property gibt (z. B. public DoenerBistro Bistro) oder der Name
+  genau passt. Bei uns trifft beides nicht zu:
+
+  Property: DoenerBewertung.DoenerKebapId
+  Verweist auf: DoenerKebap.Id
+  Erkennt EF das allein?: Nein, ohne Navigation Property legt EF keine
+    Beziehung an
+  ────────────────────────────────────────
+  Property: DoenerBewertung.BistroId
+  Verweist auf: DoenerBistro.Id
+  Erkennt EF das allein?: Nein, nach Konvention müsste sie DoenerBistroId
+    heißen
+  ────────────────────────────────────────
+  Property: KategorieBewertung.BewertungId
+  Verweist auf: DoenerBewertung.Id
+  Erkennt EF das allein?: Nein, nach Konvention müsste sie DoenerBewertungId
+    heißen
+
+  Ohne Konfiguration würden das einfache Guid-Spalten ohne
+  Fremdschlüssel-Constraint. Das läuft, aber die Datenbank prüft dann nicht, ob
+  der Verweis existiert.
+
+  Mit einer Konfiguration im Server-DbContext klappt es:
+
+  protected override void OnModelCreating(ModelBuilder mb)
+  {
+      mb.Entity<DoenerBewertung>(e =>
+      {
+          e.HasOne<DoenerKebap>().WithMany().HasForeignKey(b =>
+  b.DoenerKebapId).OnDelete(DeleteBehavior.Restrict);
+          e.HasOne<DoenerBistro>().WithMany().HasForeignKey(b =>
+  b.BistroId).OnDelete(DeleteBehavior.Restrict);
+          e.Property(b => b.Preis).HasPrecision(6, 2);
+      });
+
+      mb.Entity<KategorieBewertung>(e =>
+      {
+          e.HasOne<DoenerBewertung>().WithMany().HasForeignKey(k =>
+  k.BewertungId).OnDelete(DeleteBehavior.Cascade);
+          e.HasIndex(k => new { k.BewertungId, k.Kategorie }).IsUnique();   // 
+  jede Kategorie nur einmal pro Bewertung
+      });
+  }
+
+  HasOne<T>() ohne Navigation Property ist ausdrücklich vorgesehen. Das Modell
+  bleibt damit ein einfaches POCO ohne EF-Abhängigkeit.
+
+  Was vorher noch angepasst werden muss
+
+  1. DoenerKebap ist internal. Ein DbContext in einer anderen Assembly kann den
+     Typ nicht ansprechen, die Klasse muss public werden. Dazu kommen ihre
+     Navigation Properties (Bistro, List<Sosse>, List<Salat>): Mit EF ginge das
+     zwar, mit sqlite-net auf dem Client aber nicht. Für ein gemeinsames Modell
+     braucht man auch dort BistroId und Zwischentabellen.
+  2. BistroId steht doppelt im Modell. Wenn das Produkt schon zu einem Bistro
+     gehört, kann die Bewertung auf ein anderes Bistro zeigen als ihr Produkt.
+     Entweder BistroId in der Bewertung weglassen, oder bewusst festlegen:
+     „Produkt ist allgemein, das Bistro hängt am Besuch.“ Dann gehört Bistro
+     aber aus DoenerKebap heraus.
+  3. Guid als Primärschlüssel:
+     - Für den Abgleich zwischen Client und Server ist das ideal, weil der
+       Client Ids ohne Konflikte selbst vergeben kann.
+     - PostgreSQL sortiert uuid byteweise. Deine Version-7-Guids sind zeitlich
+       sortiert, der Index bleibt also kompakt.
+     - SQL Server sortiert uniqueidentifier nach den letzten 6 Bytes. Der
+       Zeitanteil von v7 bringt dort nichts, und ein Clustered Index würde stark
+       fragmentieren. Dann besser IsClustered(false) auf dem Primärschlüssel
+       und einen anderen Clustered Index wählen.
+  4. Kategorien als Zahlen. EF und sqlite-net speichern Enums als int. Ändert
+     sich später die Reihenfolge in BewertungsKategorie, stimmen gespeicherte
+     Daten nicht mehr. Dagegen hilft es, feste Werte zu vergeben (Fleisch = 0, 
+     Brot = 1, …). Alternativ speichert EF sie per HasConversion<string>() als
+     Text.
+  5. DateTime und PostgreSQL. Npgsql lehnt DateTime mit Kind = Local (z. B.
+     DateTime.Today) für timestamp with time zone ab. Speichere BesuchDatum als
+     UTC oder mappe die Spalte als timestamp without time zone bzw. date.
+
+  Auf dem Client (sqlite-net)
+
+  sqlite-net legt gar keine Fremdschlüssel-Constraints an. Lokal prüft also
+  niemand die Verweise. Wenn man eine DoenerBewertung löscht, bleiben ihre
+  KategorieBewertung-Zeilen verwaist zurück, denn DeleteAsync löscht nur den
+  Datensatz selbst. Das sollte der DbContext auf dem Client selbst übernehmen,
+  etwa mit einer eigenen Löschmethode für Bewertungen.
+
+  Fazit: Die Fremdschlüssel als einfache Guid-Properties passen gut zu einem
+  gemeinsamen Modell für sqlite-net und EF. Nötig sind die Konfiguration mit der
+  Fluent API auf dem Server, DoenerKebap als public und eine Entscheidung, ob
+  BistroId doppelt vorkommen soll. Soll ich eins davon umsetzen?
+
+✻ Crunched for 32s · done 11:56 AM
+
+> Lass, ich werde später OnModelCreating dementsprechend erstellen              
+
+● Gut, dann lasse ich es so. Für dein OnModelCreating später brauchst du vorher
+  noch:
+
+  - DoenerKebap als public, sonst kommt der Server-DbContext nicht an den Typ.
+  - die Entscheidung, ob BistroId in der Bewertung bleibt oder nur am Produkt
+    hängt.
+  - für SQL Server einen Primärschlüssel ohne Clustered Index, für PostgreSQL
+    BesuchDatum in UTC.
+
+  Die Konfiguration aus meiner letzten Antwort kannst du als Vorlage nehmen.
+
+✻ Sautéed for 4s · done 11:57 AM

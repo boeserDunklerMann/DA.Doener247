@@ -1,0 +1,220 @@
+﻿ Ich habe den Vorschlag umgesetzt. Das Modell-Projekt baut ohne Fehler und Warnungen. Getestet ist der neue Code noch
+  nicht, ein Test-Projekt für das Modell gibt es nicht.
+
+  Was jetzt drin ist:
+  - Neue Aufzählung BewertungsKategorie (Enums/BewertungsKategorie.cs) mit den neun Kategorien.
+  - Neue Klasse Gewichtung (Bewertung/Gewichtung.cs): Hier stehen die Höchstpunkte aller Kategorien an einer Stelle.
+    Dazu kommen Hilfsmethoden für Höchstpunkte, Gesamtpunkte und Prozent. Die Werte sind die bisherigen: Fleisch 20,
+    alle anderen 5, zusammen 60.
+  - Neue Klasse KategorieBewertung (Bewertung/KategorieBewertung.cs): eine Zeile pro Kategorie, mit Verweis auf die
+    Bewertung, Kategorie, Punkten und einer optionalen Bemerkung.
+    - Punkte hat bewusst einen normalen Setter ohne Prüfung. Sonst könnte das Laden aus der Datenbank fehlschlagen, wenn      die Punkte vor der Kategorie gesetzt werden.
+    - In der App setzt du Punkte deshalb über SetPunkte(int). Diese Methode wirft einen Fehler, wenn der Wert außerhalb
+      von 0 bis Maximum liegt. Mit IstGueltig kannst du gespeicherte Werte prüfen.
+  - DoenerBewertung umgebaut (Bewertung/DoenerBewertung.cs): Sie erbt jetzt von DoenerBase und hat damit eine Id und
+    Zeitstempel. Neu sind Verweise auf Produkt und Bistro, BesuchDatum, Preis (in Euro), WiederKaufen und Bemerkung.
+
+  Entfernt: den Ordner Bewertung/Kategorie/ mit KategorieBase und den neun Unterklassen. Damit ist auch der
+  Namenskonflikt bei Salat und Sosse weg. Deine noch nicht committeten Änderungen an DoenerBewertung.cs und
+  Gesamteindruck.cs sind dabei überschrieben worden. Sie gehörten zu dem alten Aufbau, der jetzt ersetzt ist.
+
+  Noch offen:
+  - DbContext im Datenzugriff legt die Tabellen für DoenerBewertung und KategorieBewertung noch nicht an.
+  - DoenerKebap ist weiter internal und nutzt Navigation Properties, die sqlite-net nicht speichern kann. Das gehörte
+    nicht zum Vorschlag.
+  - Die Aufzählungen haben noch keinen Wert für „unbekannt“, und FleischArt passt noch nicht zu ProduktArt.
+  
+  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+  DbContext legt beim Start jetzt auch die Tabellen DoenerBewertung und KategorieBewertung an
+  (DA.Doener247.SQliteAccess/DbContext.cs). Ich habe das mit einer echten SQLite-Datenbank ausprobiert, es funktioniert.
+  Was ich ausprobiert habe: In einem kleinen Testprogramm habe ich beide Tabellen in einer temporären Datenbank
+  angelegt, je einen Datensatz geschrieben und wieder gelesen.
+  - Spalten von DoenerBewertung: Id, ChangeDate, CreationDate, DoenerKebapId, BistroId, BesuchDatum, Preis,
+    WiederKaufen, Bemerkung.
+  - Spalten von KategorieBewertung: Id, ChangeDate, CreationDate, BewertungId, Kategorie, Punkte, Bemerkung.
+  - MaxPunkte und IstGueltig werden nur berechnet. sqlite-net legt dafür wie gewünscht keine Spalten an.
+  - Speichern und Laden klappt: Fleisch mit 18 von 20 Punkten, Preis 7,50 und „würde wieder kaufen“ kamen richtig
+    zurück. Der Verweis auf die Bewertung stimmte auch.
+  - SetPunkte(21) beim Fleisch wirft wie vorgesehen einen Fehler.
+
+  Für die Spalten, deren Name auf Id endet, legt die bestehende Einstellung ImplicitIndex automatisch einen Index an.
+  Die Verweise auf Bewertung, Produkt und Bistro lassen sich damit schnell abfragen.
+
+  Das Projekt baut ohne Fehler und Warnungen.
+
+  Noch zu beachten:
+  - Es gibt noch keine Methoden zum Lesen, etwa „alle Kategorie-Punkte zu einer Bewertung“. Speichern geht schon über
+    das allgemeine SaveAsync.
+  - sqlite-net speichert decimal als Gleitkommazahl. Für Preise reicht das. Wenn du exakt rechnen willst, könntest du
+    den Preis stattdessen in Cent als int speichern.
+  - Committet habe ich nichts.
+  
+  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+  Im DbContext gibt es jetzt fünf Lese-Methoden für Bewertungen (DA.Doener247.SQliteAccess/DbContext.cs). Mit einer
+  echten SQLite-Datenbank liefern alle das erwartete Ergebnis.
+
+  ┌───────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────┐
+  │                    Methode                    │                             Liefert                             │
+  ├───────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────┤
+  │ GetBewertungenAsync()                         │ alle Bewertungen, neueste zuerst                                │
+  ├───────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────┤
+  │ GetBewertungAsync(Guid id)                    │ eine Bewertung, oder null, wenn es sie nicht gibt               │
+  ├───────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────┤
+  │ GetBewertungenFuerBistroAsync(Guid bistroId)  │ alle Bewertungen eines Bistros, neueste zuerst                  │
+  ├───────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────┤
+  │ GetBewertungenFuerDoenerAsync(Guid            │ alle Bewertungen eines Produkts, neueste zuerst                 │
+  │ doenerKebapId)                                │                                                                 │
+  ├───────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────┤
+  │ GetKategorieBewertungenAsync(Guid             │ die Punkte je Kategorie zu einer Bewertung, in der Reihenfolge  │
+  │ bewertungId)                                  │ der Kategorien                                                  │
+  └───────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────┘
+
+  „Neueste zuerst“ richtet sich nach BesuchDatum, nicht nach dem Speicherzeitpunkt. Die Methoden stehen bei den
+  bestehenden Lese-Methoden und sind genauso aufgebaut.
+
+  Was ich ausprobiert habe: In einem kleinen Testprogramm habe ich drei Bewertungen mit verschiedenen Besuchstagen in
+  zwei Bistros gespeichert, dazu Kategorie-Punkte.
+  - Die Sortierung nach Besuchsdatum stimmt.
+  - Der Filter nach Bistro gibt nur die Bewertungen dieses Bistros zurück, der Filter nach Produkt nur die des Produkts.  - Die Suche nach einer Id findet die Bewertung. Bei einer unbekannten Id kommt null zurück.
+  - Die Kategorie-Punkte gehören nur zur gefragten Bewertung und kommen in der Reihenfolge Fleisch, Brot, Soße.
+
+  Committet habe ich nichts.
+  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+  Ich habe die Änderungen in zwei Commits gespeichert. Sie liegen auf dem neuen Branch bewertung-kategorie-tabelle, weil  du vorher auf main warst.
+
+  - bdc9587 – replace Bewertung.Kategorie classes with KategorieBewertung table (das Modell: Aufzählung der Kategorien,
+    Gewichtung, KategorieBewertung, umgebaute DoenerBewertung, alte Kategorie-Klassen entfernt)
+  - 1d41f85 – add Bewertung tables and read methods to DbContext
+
+  Gepusht habe ich nichts.
+
+  DA.Doener247.Model/Claude_Anpassungen.txt habe ich nicht mitcommittet, weil die Datei nicht von mir stammt. Sie ist
+  weiter nicht unter Versionskontrolle.
+
+  Falls du lieber direkt auf main arbeitest, kannst du den Branch mit git switch main && git merge
+  bewertung-kategorie-tabelle übernehmen.
+  
+  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+  > funktioniert das mit den Fremdschlüsseln in DoenerBewertung später auch mit EF und einer richtigen Datenbank?         
+● Fremdschlüssel in DoenerBewertung mit EF Core
+
+  Grundsätzlich ja, aber EF erkennt die Beziehungen nicht von selbst. Du musst sie einmal mit der Fluent API
+  konfigurieren. Das Modell selbst muss dafür nicht umgebaut werden.
+
+  Warum EF die Fremdschlüssel nicht selbst erkennt
+
+  EF Core findet Beziehungen nach Namenskonvention, aber nur, wenn es eine Navigation Property gibt (z. B. public
+  DoenerBistro Bistro) oder der Name genau passt. Bei uns trifft beides nicht zu:
+
+  ┌────────────────────────────────┬────────────────────┬───────────────────────────────────────────────────────────┐
+  │            Property            │    Verweist auf    │                  Erkennt EF das allein?                   │
+  ├────────────────────────────────┼────────────────────┼───────────────────────────────────────────────────────────┤
+  │ DoenerBewertung.DoenerKebapId  │ DoenerKebap.Id     │ Nein, ohne Navigation Property legt EF keine Beziehung an │
+  ├────────────────────────────────┼────────────────────┼───────────────────────────────────────────────────────────┤
+  │ DoenerBewertung.BistroId       │ DoenerBistro.Id    │ Nein, nach Konvention müsste sie DoenerBistroId heißen    │
+  ├────────────────────────────────┼────────────────────┼───────────────────────────────────────────────────────────┤
+  │ KategorieBewertung.BewertungId │ DoenerBewertung.Id │ Nein, nach Konvention müsste sie DoenerBewertungId heißen │
+  └────────────────────────────────┴────────────────────┴───────────────────────────────────────────────────────────┘
+
+  Ohne Konfiguration würden das einfache Guid-Spalten ohne Fremdschlüssel-Constraint. Das läuft, aber die Datenbank
+  prüft dann nicht, ob der Verweis existiert.
+
+  Mit einer Konfiguration im Server-DbContext klappt es:
+
+  protected override void OnModelCreating(ModelBuilder mb)
+  {
+      mb.Entity<DoenerBewertung>(e =>
+      {
+          e.HasOne<DoenerKebap>().WithMany().HasForeignKey(b => b.DoenerKebapId).OnDelete(DeleteBehavior.Restrict);
+          e.HasOne<DoenerBistro>().WithMany().HasForeignKey(b => b.BistroId).OnDelete(DeleteBehavior.Restrict);
+          e.Property(b => b.Preis).HasPrecision(6, 2);
+      });
+
+      mb.Entity<KategorieBewertung>(e =>
+      {
+          e.HasOne<DoenerBewertung>().WithMany().HasForeignKey(k => k.BewertungId).OnDelete(DeleteBehavior.Cascade);
+          e.HasIndex(k => new { k.BewertungId, k.Kategorie }).IsUnique();   // jede Kategorie nur einmal pro Bewertung
+      });
+  }
+    HasOne<T>() ohne Navigation Property ist ausdrücklich vorgesehen. Das Modell bleibt damit ein einfaches POCO ohne
+  EF-Abhängigkeit.
+
+  Was vorher noch angepasst werden muss
+
+  1. DoenerKebap ist internal. Ein DbContext in einer anderen Assembly kann den Typ nicht ansprechen, die Klasse muss
+     public werden. Dazu kommen ihre Navigation Properties (Bistro, List<Sosse>, List<Salat>): Mit EF ginge das zwar,
+     mit sqlite-net auf dem Client aber nicht. Für ein gemeinsames Modell braucht man auch dort BistroId und
+     Zwischentabellen.
+  2. BistroId steht doppelt im Modell. Wenn das Produkt schon zu einem Bistro gehört, kann die Bewertung auf ein anderes     Bistro zeigen als ihr Produkt. Entweder BistroId in der Bewertung weglassen, oder bewusst festlegen: „Produkt ist
+     allgemein, das Bistro hängt am Besuch.“ Dann gehört Bistro aber aus DoenerKebap heraus.
+  3. Guid als Primärschlüssel:
+     - Für den Abgleich zwischen Client und Server ist das ideal, weil der Client Ids ohne Konflikte selbst vergeben
+       kann.
+     - PostgreSQL sortiert uuid byteweise. Deine Version-7-Guids sind zeitlich sortiert, der Index bleibt also kompakt.
+     - SQL Server sortiert uniqueidentifier nach den letzten 6 Bytes. Der Zeitanteil von v7 bringt dort nichts, und ein
+       Clustered Index würde stark fragmentieren. Dann besser IsClustered(false) auf dem Primärschlüssel und einen
+       anderen Clustered Index wählen.
+  4. Kategorien als Zahlen. EF und sqlite-net speichern Enums als int. Ändert sich später die Reihenfolge in
+     BewertungsKategorie, stimmen gespeicherte Daten nicht mehr. Dagegen hilft es, feste Werte zu vergeben (Fleisch = 0,     Brot = 1, …). Alternativ speichert EF sie per HasConversion<string>() als Text.
+  5. DateTime und PostgreSQL. Npgsql lehnt DateTime mit Kind = Local (z. B. DateTime.Today) für timestamp with time zone     ab. Speichere BesuchDatum als UTC oder mappe die Spalte als timestamp without time zone bzw. date.
+
+  Auf dem Client (sqlite-net)
+
+  sqlite-net legt gar keine Fremdschlüssel-Constraints an. Lokal prüft also niemand die Verweise. Wenn man eine
+  DoenerBewertung löscht, bleiben ihre KategorieBewertung-Zeilen verwaist zurück, denn DeleteAsync löscht nur den
+  Datensatz selbst. Das sollte der DbContext auf dem Client selbst übernehmen, etwa mit einer eigenen Löschmethode für
+  Bewertungen.
+
+  Fazit: Die Fremdschlüssel als einfache Guid-Properties passen gut zu einem gemeinsamen Modell für sqlite-net und EF.
+  Nötig sind die Konfiguration mit der Fluent API auf dem Server, DoenerKebap als public und eine Entscheidung, ob
+  BistroId doppelt vorkommen soll. Soll ich eins davon umsetzen?
+
+✻ Crunched for 32s · done 11:56 AM
+
+> Lass, ich werde später OnModelCreating dementsprechend erstellen
+
+● Gut, dann lasse ich es so. Für dein OnModelCreating später brauchst du vorher noch:
+  HasOne<T>() ohne Navigation Property ist ausdrücklich vorgesehen. Das Modell bleibt damit ein einfaches POCO ohne
+  EF-Abhängigkeit.
+
+  Was vorher noch angepasst werden muss
+
+  1. DoenerKebap ist internal. Ein DbContext in einer anderen Assembly kann den Typ nicht ansprechen, die Klasse muss
+     public werden. Dazu kommen ihre Navigation Properties (Bistro, List<Sosse>, List<Salat>): Mit EF ginge das zwar,
+     mit sqlite-net auf dem Client aber nicht. Für ein gemeinsames Modell braucht man auch dort BistroId und
+     Zwischentabellen.
+  2. BistroId steht doppelt im Modell. Wenn das Produkt schon zu einem Bistro gehört, kann die Bewertung auf ein anderes
+     Bistro zeigen als ihr Produkt. Entweder BistroId in der Bewertung weglassen, oder bewusst festlegen: „Produkt ist
+     allgemein, das Bistro hängt am Besuch.“ Dann gehört Bistro aber aus DoenerKebap heraus.
+  3. Guid als Primärschlüssel:
+     - Für den Abgleich zwischen Client und Server ist das ideal, weil der Client Ids ohne Konflikte selbst vergeben
+       kann.
+     - PostgreSQL sortiert uuid byteweise. Deine Version-7-Guids sind zeitlich sortiert, der Index bleibt also kompakt.
+     - SQL Server sortiert uniqueidentifier nach den letzten 6 Bytes. Der Zeitanteil von v7 bringt dort nichts, und ein
+       Clustered Index würde stark fragmentieren. Dann besser IsClustered(false) auf dem Primärschlüssel und einen
+       anderen Clustered Index wählen.
+  4. Kategorien als Zahlen. EF und sqlite-net speichern Enums als int. Ändert sich später die Reihenfolge in
+     BewertungsKategorie, stimmen gespeicherte Daten nicht mehr. Dagegen hilft es, feste Werte zu vergeben (Fleisch = 0,
+     Brot = 1, …). Alternativ speichert EF sie per HasConversion<string>() als Text.
+  5. DateTime und PostgreSQL. Npgsql lehnt DateTime mit Kind = Local (z. B. DateTime.Today) für timestamp with time zone
+     ab. Speichere BesuchDatum als UTC oder mappe die Spalte als timestamp without time zone bzw. date.
+
+  Auf dem Client (sqlite-net)
+
+  sqlite-net legt gar keine Fremdschlüssel-Constraints an. Lokal prüft also niemand die Verweise. Wenn man eine
+  DoenerBewertung löscht, bleiben ihre KategorieBewertung-Zeilen verwaist zurück, denn DeleteAsync löscht nur den
+  Datensatz selbst. Das sollte der DbContext auf dem Client selbst übernehmen, etwa mit einer eigenen Löschmethode für
+  Bewertungen.
+
+  Fazit: Die Fremdschlüssel als einfache Guid-Properties passen gut zu einem gemeinsamen Modell für sqlite-net und EF.
+  Nötig sind die Konfiguration mit der Fluent API auf dem Server, DoenerKebap als public und eine Entscheidung, ob
+  BistroId doppelt vorkommen soll. Soll ich eins davon umsetzen?
+
+✻ Crunched for 32s · done 11:56 AM
+
+> Lass, ich werde später OnModelCreating dementsprechend erstellen                                                      
+● Gut, dann lasse ich es so. Für dein OnModelCreating später brauchst du vorher noch:
