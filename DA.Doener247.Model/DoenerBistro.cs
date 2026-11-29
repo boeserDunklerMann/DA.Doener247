@@ -5,11 +5,13 @@ namespace DA.Doener247.Model
 	/// <Create Datum="25.11.2026" Entwickler="DA" />
 	/// <Change Datum="25.11.2026" Entwickler="DA" Beschreibung="Address auf einzelne Spalten abgebildet (sqlite-net)" />
 	/// <Change Datum="27.11.2026" Entwickler="DA">add method SetAddress</Change>
-	/// </ChangeLog>
+	/// <Change Datum="29.11.2026" Entwickler="DA">add List of </Change>
+		/// </ChangeLog>
 	public class DoenerBistro : DoenerBase
 	{
 		public string Name { get; set; } = string.Empty;
 
+		#region Adresskrempel
 		// Persistierte Adressspalten (sqlite-net kann keine eingebetteten Typen speichern)
 		public string? AddressStreet { get; set; }
 		public string? AddressHouseNr { get; set; }
@@ -52,5 +54,6 @@ namespace DA.Doener247.Model
 				AddressLong = value.Long;
 			}
 		}
+		#endregion
 	}
 }

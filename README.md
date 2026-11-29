@@ -106,67 +106,67 @@ Das eigentliche Döner-Produkt
 **Bemerkung** [string?]
 
 **Bistro** [DoenerBistro] - das Bistro
-##### Bewertung
+##### DoenerBewertung
 Die eigentliche Bewertung des Produktes
 
-###### BewertungsItem.Fleisch
+###### BewertungsKategorie.Fleisch
 Fleischqualität – 20 Punkte
 - Fleischqualität und Fleischsorte
 - Geschmack und Würzung
 - Saftigkeit
 - Knusprigkeit und Röstaromen
 - Verhältnis von Fleisch zu Fett
-###### BewertungsItem.Brot
+###### BewertungsKategorie.Brot
 Brot – 10 Punkte
 - Frische und Qualität
 - Knusprigkeit außen
 - Weichheit innen
 - Geschmack
 - Stabilität: Hält das Brot den Inhalt zusammen?
-###### BewertungsItem.Salat
+###### BewertungsKategorie.Salat
 Salat und Gemüse – 10 Punkte
 - Frische und Knackigkeit
 - Qualität der Zutaten
 - Geschmack
 - Ausgewogenheit
 - Keine wässrigen oder welken Zutaten
-###### BewertungsItem.Sosse
+###### BewertungsKategorie.Sosse
 Soßen – 10 Punkte
 - Geschmack und Würzung
 - Cremigkeit und Konsistenz
 - Qualität und Eigenständigkeit
 - Menge
 - Zusammenspiel mit Fleisch und Gemüse
-###### BewertungsItem.Zutaten
+###### BewertungsKategorie.Zutaten
 Zusammenspiel der Zutaten – 10 Punkte
 - Ausgewogenheit aller Bestandteile
 - Richtige Verteilung der Zutaten
 - Kein Bestandteil dominiert unangemessen
 - Jeder Bissen bietet eine gute Mischung
-###### BewertungsItem.Portionsgreosse
+###### BewertungsKategorie.Portionsgreosse
 Portionsgröße – 10 Punkte
 - Menge des Fleisches
 - Gesamtmenge
 - Sättigungsgrad
 - Angemessenheit der Portion
-###### BewertungsItem.Zubereitung
+###### BewertungsKategorie.Zubereitung
 Zubereitung – 10 Punkte
 - Richtige Temperatur
 - Frische Zubereitung
 - Fleisch nicht trocken oder verbrannt
 - Brot richtig getoastet
 - Sorgfältiges Befüllen
-###### BewertungsItem.Hygiene
+###### BewertungsKategorie.Hygiene
 Hygiene und Sauberkeit – 5 Punkte
 - Sauberkeit des Verkaufsbereichs
 - Saubere Arbeitsgeräte
 - Hygienischer Umgang mit Lebensmitteln
-###### BewertungsItem.PreisLeistung
+###### BewertungsKategorie.PreisLeistung
 Preis-Leistungs-Verhältnis – 10 Punkte
 - Preis im Verhältnis zur Qualität
 - Preis im Verhältnis zur Portionsgröße
 - Angemessenheit gegenüber vergleichbaren Angeboten
-###### BewertungsItem.Gesamteindruck
+###### BewertungsKategorie.Gesamteindruck
 Gesamteindruck – 5 Punkte
 - Würde man ihn wieder kaufen?
 - Bleibt der Geschmack positiv in Erinnerung?
@@ -181,6 +181,15 @@ Gesamtpunktzahl:	Bewertung
 - 60–69:	Durchschnittlich
 - 50–59:	Unterdurchschnittlich
 - Unter 50:	Schwach
+
+##### BistroBewertung
+Die Bewertung des Bistros selbst
+###### BewertungsKategorie.Hygiene
+###### BewertungsKategorie.Barrierefreiheit
+###### BewertungsKategorie.ParkMoeglichkeit
+###### BewertungsKategorie.OPNV
+###### BewertungsKategorie.Zahlungsarten
+
 
 ### DA.Doener247.SQliteAccess
 .NET 11+ (läuft nur auf MAUI-Client)
