@@ -9,7 +9,8 @@ namespace DA.Doener247.Model.Bewertung.Kategorie
 	/// <ChangeLog>
 	/// <Create Datum="29.11.2026" Entwickler="DA" />
 	/// </ChangeLog>
-	public class Fleisch
+	public class Fleisch : KategorieBase
 	{
+		public override int MaxPunkte => 20;
 	}
 }

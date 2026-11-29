@@ -9,7 +9,7 @@ namespace DA.Doener247.Model.Bewertung.Kategorie
 	/// <ChangeLog>
 	/// <Create Datum="29.11.2026" Entwickler="DA" />
 	/// </ChangeLog>
-	public class Brot
+	public class Brot : KategorieBase
 	{
 	}
 }
