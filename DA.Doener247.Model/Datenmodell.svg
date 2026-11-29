@@ -1,0 +1,261 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1700' height='1030' viewBox='0 0 1700 1030' font-family='Segoe UI, Helvetica, Arial, sans-serif'>
+<defs>
+  <style>
+    .nm { font-size: 14px; font-weight: 600; fill: #fff; text-anchor: middle; }
+    .st { font-size: 11px; fill: #fff; opacity: .85; text-anchor: middle; font-style: italic; }
+    .mb { font-family: Consolas, 'Courier New', monospace; font-size: 12px; fill: #212121; }
+    .us { text-decoration: underline; }
+    .lb { font-size: 11.5px; fill: #37474f; }
+    .ttl { font-size: 22px; font-weight: 600; fill: #263238; }
+    .sub { font-size: 13px; fill: #607d8b; }
+    .ln { fill: none; stroke: #546e7a; stroke-width: 1.4; }
+    .dash { stroke-dasharray: 6 4; }
+  </style>
+  <marker id='inh' viewBox='0 0 16 16' refX='15' refY='8' markerWidth='16' markerHeight='16' orient='auto-start-reverse' markerUnits='userSpaceOnUse'>
+    <path d='M1,1 L15,8 L1,15 Z' fill='#fff' stroke='#546e7a' stroke-width='1.4'/>
+  </marker>
+  <marker id='arr' viewBox='0 0 12 12' refX='11' refY='6' markerWidth='12' markerHeight='12' orient='auto-start-reverse' markerUnits='userSpaceOnUse'>
+    <path d='M1,1 L11,6 L1,11' fill='none' stroke='#546e7a' stroke-width='1.4'/>
+  </marker>
+  <marker id='dia' viewBox='0 0 20 12' refX='19' refY='6' markerWidth='20' markerHeight='12' orient='auto-start-reverse' markerUnits='userSpaceOnUse'>
+    <path d='M1,6 L10,1 L19,6 L10,11 Z' fill='#546e7a' stroke='#546e7a' stroke-width='1'/>
+  </marker>
+</defs>
+<rect width='100%' height='100%' fill='#fafbfc'/>
+<text x='30' y='38' class='ttl'>DA.Doener247.Model – Datenmodell</text>
+<text x='30' y='58' class='sub'>Klassendiagramm (Stand 29.11.2026)</text>
+<path class='ln' d='M750,240 V194' marker-end='url(#inh)'/>
+<path class='ln' d='M115,240 H1530'/>
+<path class='ln' d='M115,300 V240'/>
+<path class='ln' d='M315,300 V240'/>
+<path class='ln' d='M560,300 V240'/>
+<path class='ln' d='M885,300 V240'/>
+<path class='ln' d='M1210,300 V240'/>
+<path class='ln' d='M1530,300 V240'/>
+<path class='ln dash' d='M620,108 H502' marker-end='url(#arr)'/>
+<text x='560' y='101' class='lb' text-anchor='middle'>«use»</text>
+<path class='ln' d='M440,400 H315 V368' marker-end='url(#arr)'/>
+<text x='322' y='386' class='lb' text-anchor='start'>Salate  0..*</text>
+<path class='ln' d='M440,440 H115 V368' marker-end='url(#arr)'/>
+<text x='122' y='386' class='lb' text-anchor='start'>Sossen  0..*</text>
+<path class='ln' d='M680,340 H758' marker-end='url(#arr)'/>
+<text x='754' y='333' class='lb' text-anchor='end'>Bistro</text>
+<text x='754' y='356' class='lb' text-anchor='end'>0..1</text>
+<path class='ln' d='M1090,340 H1012' marker-end='url(#arr)'/>
+<text x='1050' y='333' class='lb' text-anchor='middle'>BistroId (FK)</text>
+<text x='1016' y='356' class='lb' text-anchor='start'>1</text>
+<text x='1084' y='356' class='lb' text-anchor='end'>*</text>
+<path class='ln' d='M1400,340 H1330' marker-end='url(#dia)'/>
+<text x='1365' y='333' class='lb' text-anchor='middle'>BewertungId</text>
+<text x='1394' y='356' class='lb' text-anchor='end'>*</text>
+<text x='1336' y='356' class='lb' text-anchor='start'>1</text>
+<path class='ln' d='M1130,458 V790 H560 V476' marker-end='url(#arr)'/>
+<text x='845' y='782' class='lb' text-anchor='middle'>DoenerKebapId (FK)</text>
+<text x='568' y='494' class='lb' text-anchor='start'>1</text>
+<text x='1138' y='476' class='lb' text-anchor='start'>*</text>
+<path class='ln dash' d='M885,524 V578' marker-end='url(#arr)'/>
+<text x='893' y='548' class='lb' text-anchor='start'>«mappt» Address*-Spalten</text>
+<path class='ln dash' d='M1530,488 V578' marker-end='url(#arr)'/>
+<text x='1538' y='536' class='lb' text-anchor='start'>«use»  MaxPunkte</text>
+<path class='ln dash' d='M1400,742 V778' marker-end='url(#arr)'/>
+<text x='1408' y='764' class='lb' text-anchor='start'>«use»</text>
+<g>
+<rect x='623' y='63' width='260' height='132' rx='6' fill='#000' opacity='0.08'/>
+<rect x='620' y='60' width='260' height='132' rx='6' fill='#eceff1' stroke='#37474f' stroke-width='1.2'/>
+<path d='M620,96 V66 a6,6 0 0 1 6,-6 H874 a6,6 0 0 1 6,6 V96 Z' fill='#455a64'/>
+<text x='750' y='83' class='nm'>DoenerBase</text>
+<line x1='620' y1='96' x2='880' y2='96' stroke='#37474f' stroke-width='0.8'/>
+<text x='630' y='115' class='mb'>+ Id : Guid</text>
+<text x='630' y='133' class='mb'>+ ChangeDate : DateTime?</text>
+<text x='630' y='151' class='mb'>+ CreationDate : DateTime?</text>
+<line x1='620' y1='162' x2='880' y2='162' stroke='#37474f' stroke-width='0.8'/>
+<text x='630' y='181' class='mb us'>+ Create&lt;T&gt;() : T</text>
+</g>
+<g>
+<rect x='333' y='73' width='170' height='76' rx='6' fill='#000' opacity='0.08'/>
+<rect x='330' y='70' width='170' height='76' rx='6' fill='#f3e5f5' stroke='#4a148c' stroke-width='1.2'/>
+<path d='M330,116 V76 a6,6 0 0 1 6,-6 H494 a6,6 0 0 1 6,6 V116 Z' fill='#6a1b9a'/>
+<text x='415' y='87' class='st'>«internal»</text>
+<text x='415' y='106' class='nm'>GuidV7</text>
+<line x1='330' y1='116' x2='500' y2='116' stroke='#4a148c' stroke-width='0.8'/>
+<text x='340' y='135' class='mb us'>+ Create() : Guid</text>
+</g>
+<g>
+<rect x='33' y='303' width='170' height='66' rx='6' fill='#000' opacity='0.08'/>
+<rect x='30' y='300' width='170' height='66' rx='6' fill='#e3f2fd' stroke='#0d47a1' stroke-width='1.2'/>
+<path d='M30,336 V306 a6,6 0 0 1 6,-6 H194 a6,6 0 0 1 6,6 V336 Z' fill='#1565c0'/>
+<text x='115' y='323' class='nm'>Sosse</text>
+<line x1='30' y1='336' x2='200' y2='336' stroke='#0d47a1' stroke-width='0.8'/>
+<text x='40' y='355' class='mb'>+ Bezeichnung : string</text>
+</g>
+<g>
+<rect x='233' y='303' width='170' height='66' rx='6' fill='#000' opacity='0.08'/>
+<rect x='230' y='300' width='170' height='66' rx='6' fill='#e3f2fd' stroke='#0d47a1' stroke-width='1.2'/>
+<path d='M230,336 V306 a6,6 0 0 1 6,-6 H394 a6,6 0 0 1 6,6 V336 Z' fill='#1565c0'/>
+<text x='315' y='323' class='nm'>Salat</text>
+<line x1='230' y1='336' x2='400' y2='336' stroke='#0d47a1' stroke-width='0.8'/>
+<text x='240' y='355' class='mb'>+ Bezeichnung : string</text>
+</g>
+<g>
+<rect x='443' y='303' width='240' height='174' rx='6' fill='#000' opacity='0.08'/>
+<rect x='440' y='300' width='240' height='174' rx='6' fill='#e3f2fd' stroke='#0d47a1' stroke-width='1.2'/>
+<path d='M440,336 V306 a6,6 0 0 1 6,-6 H674 a6,6 0 0 1 6,6 V336 Z' fill='#1565c0'/>
+<text x='560' y='323' class='nm'>DoenerKebap</text>
+<line x1='440' y1='336' x2='680' y2='336' stroke='#0d47a1' stroke-width='0.8'/>
+<text x='450' y='355' class='mb'>+ Fleisch : FleischArt</text>
+<text x='450' y='373' class='mb'>+ Sossen : List&lt;Sosse&gt;</text>
+<text x='450' y='391' class='mb'>+ Salate : List&lt;Salat&gt;</text>
+<text x='450' y='409' class='mb'>+ Verzehr : VerzehrArt</text>
+<text x='450' y='427' class='mb'>+ Produkt : ProduktArt</text>
+<text x='450' y='445' class='mb'>+ Bemerkung : string</text>
+<text x='450' y='463' class='mb'>+ Bistro : DoenerBistro?</text>
+</g>
+<g>
+<rect x='763' y='303' width='250' height='222' rx='6' fill='#000' opacity='0.08'/>
+<rect x='760' y='300' width='250' height='222' rx='6' fill='#e3f2fd' stroke='#0d47a1' stroke-width='1.2'/>
+<path d='M760,336 V306 a6,6 0 0 1 6,-6 H1004 a6,6 0 0 1 6,6 V336 Z' fill='#1565c0'/>
+<text x='885' y='323' class='nm'>DoenerBistro</text>
+<line x1='760' y1='336' x2='1010' y2='336' stroke='#0d47a1' stroke-width='0.8'/>
+<text x='770' y='355' class='mb'>+ Name : string</text>
+<text x='770' y='373' class='mb'>+ AddressStreet : string?</text>
+<text x='770' y='391' class='mb'>+ AddressHouseNr : string?</text>
+<text x='770' y='409' class='mb'>+ AddressZip : string?</text>
+<text x='770' y='427' class='mb'>+ AddressCity : string?</text>
+<text x='770' y='445' class='mb'>+ AddressLat : double?</text>
+<text x='770' y='463' class='mb'>+ AddressLong : double?</text>
+<text x='770' y='481' class='mb'>+ /Address : Address</text>
+<line x1='760' y1='492' x2='1010' y2='492' stroke='#0d47a1' stroke-width='0.8'/>
+<text x='770' y='511' class='mb'>+ SetAddress(Address) : void</text>
+</g>
+<g>
+<rect x='1093' y='303' width='240' height='156' rx='6' fill='#000' opacity='0.08'/>
+<rect x='1090' y='300' width='240' height='156' rx='6' fill='#e0f2f1' stroke='#004d40' stroke-width='1.2'/>
+<path d='M1090,336 V306 a6,6 0 0 1 6,-6 H1324 a6,6 0 0 1 6,6 V336 Z' fill='#00796b'/>
+<text x='1210' y='323' class='nm'>DoenerBewertung</text>
+<line x1='1090' y1='336' x2='1330' y2='336' stroke='#004d40' stroke-width='0.8'/>
+<text x='1100' y='355' class='mb'>+ DoenerKebapId : Guid</text>
+<text x='1100' y='373' class='mb'>+ BistroId : Guid</text>
+<text x='1100' y='391' class='mb'>+ BesuchDatum : DateTime</text>
+<text x='1100' y='409' class='mb'>+ Preis : decimal?</text>
+<text x='1100' y='427' class='mb'>+ WiederKaufen : bool?</text>
+<text x='1100' y='445' class='mb'>+ Bemerkung : string?</text>
+</g>
+<g>
+<rect x='1403' y='303' width='270' height='186' rx='6' fill='#000' opacity='0.08'/>
+<rect x='1400' y='300' width='270' height='186' rx='6' fill='#e0f2f1' stroke='#004d40' stroke-width='1.2'/>
+<path d='M1400,336 V306 a6,6 0 0 1 6,-6 H1664 a6,6 0 0 1 6,6 V336 Z' fill='#00796b'/>
+<text x='1535' y='323' class='nm'>KategorieBewertung</text>
+<line x1='1400' y1='336' x2='1670' y2='336' stroke='#004d40' stroke-width='0.8'/>
+<text x='1410' y='355' class='mb'>+ BewertungId : Guid</text>
+<text x='1410' y='373' class='mb'>+ Kategorie : BewertungsKategorie</text>
+<text x='1410' y='391' class='mb'>+ Punkte : int</text>
+<text x='1410' y='409' class='mb'>+ Bemerkung : string?</text>
+<text x='1410' y='427' class='mb'>+ /MaxPunkte : int</text>
+<text x='1410' y='445' class='mb'>+ /IstGueltig : bool</text>
+<line x1='1400' y1='456' x2='1670' y2='456' stroke='#004d40' stroke-width='0.8'/>
+<text x='1410' y='475' class='mb'>+ SetPunkte(int) : void</text>
+</g>
+<g>
+<rect x='763' y='583' width='250' height='166' rx='6' fill='#000' opacity='0.08'/>
+<rect x='760' y='580' width='250' height='166' rx='6' fill='#f3e5f5' stroke='#4a148c' stroke-width='1.2'/>
+<path d='M760,626 V586 a6,6 0 0 1 6,-6 H1004 a6,6 0 0 1 6,6 V626 Z' fill='#6a1b9a'/>
+<text x='885' y='597' class='st'>«struct»</text>
+<text x='885' y='616' class='nm'>Address</text>
+<line x1='760' y1='626' x2='1010' y2='626' stroke='#4a148c' stroke-width='0.8'/>
+<text x='770' y='645' class='mb'>+ Street : string?</text>
+<text x='770' y='663' class='mb'>+ HouseNr : string?</text>
+<text x='770' y='681' class='mb'>+ Zip : string?</text>
+<text x='770' y='699' class='mb'>+ City : string?</text>
+<text x='770' y='717' class='mb'>+ Lat : double?</text>
+<text x='770' y='735' class='mb'>+ Long : double?</text>
+</g>
+<g>
+<rect x='1273' y='583' width='400' height='160' rx='6' fill='#000' opacity='0.08'/>
+<rect x='1270' y='580' width='400' height='160' rx='6' fill='#f3e5f5' stroke='#4a148c' stroke-width='1.2'/>
+<path d='M1270,626 V586 a6,6 0 0 1 6,-6 H1664 a6,6 0 0 1 6,6 V626 Z' fill='#6a1b9a'/>
+<text x='1470' y='597' class='st'>«static»</text>
+<text x='1470' y='616' class='nm'>Gewichtung</text>
+<line x1='1270' y1='626' x2='1670' y2='626' stroke='#4a148c' stroke-width='0.8'/>
+<text x='1280' y='645' class='mb us'>+ Max : IReadOnlyDictionary&lt;BewertungsKategorie, int&gt;</text>
+<text x='1280' y='663' class='mb us'>+ /MaxGesamt : int</text>
+<line x1='1270' y1='674' x2='1670' y2='674' stroke='#4a148c' stroke-width='0.8'/>
+<text x='1280' y='693' class='mb us'>+ MaxPunkte(BewertungsKategorie) : int</text>
+<text x='1280' y='711' class='mb us'>+ Gesamtpunkte(IEnumerable&lt;KategorieBewertung&gt;) : int</text>
+<text x='1280' y='729' class='mb us'>+ Prozent(IEnumerable&lt;KategorieBewertung&gt;) : double</text>
+</g>
+<g>
+<rect x='33' y='493' width='170' height='112' rx='6' fill='#000' opacity='0.08'/>
+<rect x='30' y='490' width='170' height='112' rx='6' fill='#fff3e0' stroke='#e65100' stroke-width='1.2'/>
+<path d='M30,536 V496 a6,6 0 0 1 6,-6 H194 a6,6 0 0 1 6,6 V536 Z' fill='#ef6c00'/>
+<text x='115' y='507' class='st'>«enumeration»</text>
+<text x='115' y='526' class='nm'>FleischArt</text>
+<line x1='30' y1='536' x2='200' y2='536' stroke='#e65100' stroke-width='0.8'/>
+<text x='40' y='555' class='mb'>Kalb</text>
+<text x='40' y='573' class='mb'>Gefluegel</text>
+<text x='40' y='591' class='mb'>gemischt</text>
+</g>
+<g>
+<rect x='33' y='633' width='170' height='94' rx='6' fill='#000' opacity='0.08'/>
+<rect x='30' y='630' width='170' height='94' rx='6' fill='#fff3e0' stroke='#e65100' stroke-width='1.2'/>
+<path d='M30,676 V636 a6,6 0 0 1 6,-6 H194 a6,6 0 0 1 6,6 V676 Z' fill='#ef6c00'/>
+<text x='115' y='647' class='st'>«enumeration»</text>
+<text x='115' y='666' class='nm'>VerzehrArt</text>
+<line x1='30' y1='676' x2='200' y2='676' stroke='#e65100' stroke-width='0.8'/>
+<text x='40' y='695' class='mb'>ZumMitnehmen</text>
+<text x='40' y='713' class='mb'>VorOrt</text>
+</g>
+<g>
+<rect x='233' y='493' width='190' height='202' rx='6' fill='#000' opacity='0.08'/>
+<rect x='230' y='490' width='190' height='202' rx='6' fill='#fff3e0' stroke='#e65100' stroke-width='1.2'/>
+<path d='M230,536 V496 a6,6 0 0 1 6,-6 H414 a6,6 0 0 1 6,6 V536 Z' fill='#ef6c00'/>
+<text x='325' y='507' class='st'>«enumeration»</text>
+<text x='325' y='526' class='nm'>ProduktArt</text>
+<line x1='230' y1='536' x2='420' y2='536' stroke='#e65100' stroke-width='0.8'/>
+<text x='240' y='555' class='mb'>Doener</text>
+<text x='240' y='573' class='mb'>DoenerVegetarisch</text>
+<text x='240' y='591' class='mb'>DoenerVegan</text>
+<text x='240' y='609' class='mb'>DoenerTeller</text>
+<text x='240' y='627' class='mb'>DoenerBox</text>
+<text x='240' y='645' class='mb'>Dueruem</text>
+<text x='240' y='663' class='mb'>Lahmacun</text>
+<text x='240' y='681' class='mb'>sonstiges</text>
+</g>
+<g>
+<rect x='1303' y='783' width='220' height='220' rx='6' fill='#000' opacity='0.08'/>
+<rect x='1300' y='780' width='220' height='220' rx='6' fill='#fff3e0' stroke='#e65100' stroke-width='1.2'/>
+<path d='M1300,826 V786 a6,6 0 0 1 6,-6 H1514 a6,6 0 0 1 6,6 V826 Z' fill='#ef6c00'/>
+<text x='1410' y='797' class='st'>«enumeration»</text>
+<text x='1410' y='816' class='nm'>BewertungsKategorie</text>
+<line x1='1300' y1='826' x2='1520' y2='826' stroke='#e65100' stroke-width='0.8'/>
+<text x='1310' y='845' class='mb'>Fleisch  (max 20)</text>
+<text x='1310' y='863' class='mb'>Brot  (max 5)</text>
+<text x='1310' y='881' class='mb'>Salat  (max 5)</text>
+<text x='1310' y='899' class='mb'>Sosse  (max 5)</text>
+<text x='1310' y='917' class='mb'>Zutaten  (max 5)</text>
+<text x='1310' y='935' class='mb'>Portionsgroesse  (max 5)</text>
+<text x='1310' y='953' class='mb'>Zubereitung  (max 5)</text>
+<text x='1310' y='971' class='mb'>PreisLeistung  (max 5)</text>
+<text x='1310' y='989' class='mb'>Gesamteindruck  (max 5)</text>
+</g>
+<rect x='30' y='850' width='560' height='150' rx='6' fill='#fff' stroke='#cfd8dc'/>
+<text x='44' y='874' style='font-size:13px;font-weight:600;fill:#263238'>Legende</text>
+<rect x='44' y='881' width='14' height='14' rx='3' fill='#455a64'/>
+<text x='66' y='892' class='lb'>Basisklasse (Id, Zeitstempel)</text>
+<rect x='44' y='902' width='14' height='14' rx='3' fill='#1565c0'/>
+<text x='66' y='913' class='lb'>Namespace …Model</text>
+<rect x='44' y='923' width='14' height='14' rx='3' fill='#00796b'/>
+<text x='66' y='934' class='lb'>Namespace …Model.Bewertung</text>
+<rect x='44' y='944' width='14' height='14' rx='3' fill='#6a1b9a'/>
+<text x='66' y='955' class='lb'>Hilfstypen (struct / static / internal)</text>
+<rect x='44' y='965' width='14' height='14' rx='3' fill='#ef6c00'/>
+<text x='66' y='976' class='lb'>Namespace …Model.Enums</text>
+<path class='ln' d='M320,888 H366' marker-end='url(#inh)'/>
+<text x='376' y='892' class='lb'>Vererbung</text>
+<path class='ln' d='M320,909 H366' marker-end='url(#arr)'/>
+<text x='376' y='913' class='lb'>Assoziation / Fremdschlüssel</text>
+<path class='ln' d='M320,930 H366' marker-end='url(#dia)'/>
+<text x='376' y='934' class='lb'>Komposition (Teil von)</text>
+<path class='ln dash' d='M320,951 H366' marker-end='url(#arr)'/>
+<text x='376' y='955' class='lb'>Abhängigkeit («use»)</text>
+<text x='320' y='986' class='lb'>/x = berechnet · unterstrichen = static</text>
+</svg>
